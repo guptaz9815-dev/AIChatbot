@@ -1,70 +1,98 @@
-# AI Chatbot System
+# Personal AI Assistant
 
-Full-stack customer-support chatbot with Flask, MySQL, a JSON chat API, conversation history, user feedback, a knowledge base, and an admin dashboard.
+A beginner-friendly AI assistant web app built with Flask, MySQL, and the OpenAI API. It includes account registration and login, chat history, short-term conversation memory, feedback, and an admin-managed knowledge base.
+
+## Features
+
+- User registration and secure password hashing
+- Login, logout, and role-protected admin pages
+- AI assistant for learning, coding, writing, planning, and general questions
+- Recent conversation context is included in AI requests so follow-up questions make sense
+- MySQL stores conversations, feedback, users, and knowledge-base entries
+- Knowledge-base fallback when no API key is configured or the AI provider is unavailable
+- Responsive chat interface and voice input where supported by the browser
+- Health endpoint at `/health`
 
 ## Requirements
+
 - Python 3.10+
 - MySQL 8+
-- Optional API key for AI-generated answers
+- Optional OpenAI API key for AI-generated answers
 
-## Setup (Windows CMD)
-1. Open CMD in this project folder.
-2. Create and activate a virtual environment:
+## Setup (Windows)
+
+1. Install Python and MySQL.
+2. Open a terminal in the project folder.
+3. Create and activate a virtual environment:
+
    ```bat
    py -m venv .venv
    .venv\Scripts\activate
    ```
-3. Install packages:
+
+4. Install dependencies:
+
    ```bat
    py -m pip install -r requirements.txt
    ```
-4. Create the database and tables. Open MySQL Workbench, open `schema.sql`, and execute it. Or run:
+
+5. Create the database and tables by running `schema.sql` in MySQL Workbench, or:
+
    ```bat
    mysql -u root -p < schema.sql
    ```
-5. Copy `.env.example` to `.env` and fill in your database settings. Load it before starting the app:
+
+6. Copy `.env.example` to a new file named `.env`. Fill in your own MySQL credentials and a long random `FLASK_SECRET_KEY`. Never commit `.env` or share API keys/passwords.
+7. (Optional) Add your OpenAI API key to `OPENAI_API_KEY` in `.env`. Without it, the app uses the admin knowledge base and a fallback message.
+8. Create the first admin account:
+
    ```bat
-   py -c "from dotenv import load_dotenv; load_dotenv()"
+   py create_admin.py
    ```
-   The command above only checks dotenv loading in that process. For a convenient local setup, add `from dotenv import load_dotenv; load_dotenv()` at the top of `app.py`, before reading environment variables.
-6. Create the first admin account securely using the one-time script below.
-7. Run:
+
+9. Start the app:
+
    ```bat
    py app.py
    ```
-8. Visit `http://127.0.0.1:5000`.
 
-## Create an admin account
-After setting `.env`, run:
-```bat
-py create_admin.py
-```
-Follow the prompts. Do not publish passwords, API keys, or `.env` to GitHub.
+10. Open `http://127.0.0.1:5000` in your browser.
 
-## AI API
-If `OPENAI_API_KEY` is configured, the chat endpoint uses the configured model. Without it, the system uses keyword matches from the MySQL knowledge base and a safe fallback response. API usage may incur provider charges.
+## Environment variables
 
-## API endpoint
-`POST /api/chat` requires a logged-in session and JSON:
-```json
-{"message": "What are your working hours?"}
-```
-Success response:
-```json
-{"answer": "Our support team is available ...", "conversation_id": 1, "timestamp": "2026-10-15 21:00"}
-```
+| Variable | Purpose |
+|---|---|
+| `FLASK_SECRET_KEY` | Random secret used to sign sessions |
+| `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL connection settings |
+| `OPENAI_API_KEY` | Optional key for model-generated responses |
+| `OPENAI_MODEL` | Model name (default: `gpt-4o-mini`) |
+| `FLASK_DEBUG` | Set to `1` only for local development |
+| `HOST`, `PORT` | Local server bind address and port |
+| `COOKIE_SECURE` | Set to `1` when deployed behind HTTPS |
 
-## Main routes
+## Routes
+
 - `/` landing page
-- `/register` user registration
-- `/login` login
-- `/chat` user chat
-- `/history` user interaction history
+- `/register`, `/login`, `/logout` authentication
+- `/chat` assistant chat
+- `POST /api/chat` authenticated JSON chat endpoint
+- `/history` signed-in user's conversation history
 - `/feedback` feedback form
-- `/admin` admin analytics dashboard
+- `/admin` admin dashboard
 - `/admin/knowledge` knowledge-base management
 - `/admin/feedback` feedback review
+- `/health` database connectivity check
 
-## Notes
-- This is an educational starter, not a production deployment. Before production, add CSRF protection, rate limiting, secure cookie settings, audit logging, migrations, stronger validation, and a managed secrets solution.
-- For local development, Flask's built-in server is used. Deploy behind a production WSGI server for real usage.
+## Chat API
+
+Send a POST request to `/api/chat` with a logged-in session and JSON body:
+
+```json
+{"message": "Can you explain Java inheritance?"}
+```
+
+The response contains `answer`, `conversation_id`, and `timestamp`.
+
+## Security and deployment notes
+
+This is an educational portfolio project, not a production-ready service. Use a unique secret key, keep `.env` out of Git, rotate any credentials that may have been exposed, and disable debug mode outside local development. Before public deployment, add CSRF protection, rate limiting, secure HTTPS cookies, database migrations, and a production WSGI server.
