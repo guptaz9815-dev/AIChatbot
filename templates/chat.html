@@ -109,7 +109,7 @@ document.getElementById('voice-btn').addEventListener('click', () => {
     input.focus();
   };
   recognition.onerror = () => {
-    loadingMessage = 'Voice input could not be started. Please type your message instead.';
+    alert('Voice input could not be started. Please type your message instead.');
   };
   recognition.start();
 });
